@@ -14,3 +14,5 @@ cnl/
 *.log
 *.out
 *.summary
+# Synopsys 90nm PDK (licensed, not redistributable)
+PDK/

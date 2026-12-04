@@ -1,46 +1,50 @@
-# 90nm Custom IC Design: D-FlipFlop using D-Latch
+# Full-Custom D Flip-Flop on 90 nm CMOS
 
-![Architecture](https://img.shields.io/badge/Architecture-90nm%20CMOS-blue.svg)
-![Performance](https://img.shields.io/badge/Fmax-5.65%20GHz-yellow.svg)
-![Status](https://img.shields.io/badge/Status-Completed-success.svg)
+Course project for Digital IC Design (CE222), University of Information Technology (UIT). Instructor: M.Sc. Ngo Hieu Truong. Author: Nguyễn Đình Nhật Nguyên (23521043).
 
-**Course:** CE222 - Thiết kế Vi mạch Số  
-**Instructor:** ThS. Ngô Hiếu Trường  
-**Developer:** Nguyễn Đình Nhật Nguyên (MSSV: 23521043)  
-**University:** University of Information Technology (UIT)
+A rising-edge master-slave D flip-flop designed at transistor level, from schematic to layout and post-layout simulation. I built the flip-flop from two D latches and compared three latch designs before choosing one.
 
-## 📌 Project Overview
-This project presents a complete **Full-Custom IC Design flow** for a rising-edge triggered **D-FlipFlop Master-Slave architecture** built from transistor-level layout. The main core of the project involves benchmarking and evaluating **3 different D-Latch architectures** to aggressively optimize PPA (Power, Performance, Area) metrics.
+The report and slides are in `doc/`.
 
-## 🛠️ Design Flow & Tools
-- **Schematic & Layout Capture:** Synopsys Custom Compiler
-- **Physical Verification (DRC & LVS):** Hercules (Clean 100% Match)
-- **Parasitic Extraction (PEX):** StarRC
-- **Spice Simulation:** HSPICE
+## Tools
 
-## 🚀 Key Features & Optimization
+- Schematic and layout: Synopsys Custom Compiler
+- DRC and LVS: Hercules (both clean)
+- Parasitic extraction: StarRC
+- Simulation: HSPICE
 
-### 1. Multi-Architecture D-Latch Evaluation
-Designed, simulated, and benchmarked three distinct structural topologies under a unified testbench environment to select the optimal implementation:
-*   **Architecture 1 (Transmission Gate):** Consists of 3 Inverters + 2 TGs. Proved to be the most area-efficient topology.
-*   **Architecture 2 (Classic Logic):** Built strictly from Static CMOS (1 Inverter + 4 NAND2 gates). Cumbrous structure with 18 transistors.
-*   **Architecture 3 (Gate-Optimized):** Eliminated the input phase-splitting inverter using a 4-NAND2 network (16 transistors).
+## Latch designs compared
 
-### 2. Transistor Sizing & Physical Layout
-*   **Optimal Pull-Up Ratio (PR):** Performed a parametric sweep ($W_p/W_n$ from 0.5 to 10). Selected the optimal balance of **$W_p/W_n = 3$** to minimize self-loading effects, cancel duty cycle asymmetry (achieving 49.5%), and shrink cell area.
-*   **Transmission Gate Core:** Selected the 24-transistor Transmission Gate D-FF Master-Slave topology, reducing silicon area by **40.6%** compared to traditional NAND-based static architectures.
-*   **Advanced Layout Engineering:** Applied **pMOS finger folding** ($0.54\mu m$) and **diffusion sharing (Euler Path optimization)** to strictly cap the cell height at **$2.5\mu m$** and eradicate substrate routing gaps.
-*   **Timing Violations Analysis:** Injected intentional clock delay setup into independent HSPICE sources to simulate and analyze physical timing violations at ultra-high frequencies, capturing **Clock Skew** and **Race Conditions**.
+1. Transmission gate latch: 3 inverters and 2 transmission gates. The smallest of the three.
+2. Static CMOS latch: 1 inverter and 4 NAND2 gates, 18 transistors.
+3. NAND-only latch: 4 NAND2 gates without the input inverter, 16 transistors.
 
-## 📊 Post-Layout Performance Metrics (PPA)
-After comprehensive RC parasitic extraction (PEX) using StarRC, the physical standard cell achieved the following metrics:
-- **Total Physical Area (Bounding Box):** 141.955 um²
-- **Clock-to-Q Delay ($t_{c-q}$):** 161 ps
-- **Setup Time ($t_{setup}$):** 16 ps
-- **Maximum Intrinsic Frequency ($F_{max}$):** 5.65 GHz
+The final flip-flop uses the transmission gate latch: 24 transistors, with about 40.6% less area than the NAND-based versions.
 
-## 📁 Repository Structure
-*   `/DFF`, `/DLatch`, `/TransmissionGate`, `/NAND2`, `/inv`: Standard cell databases (Schematic, Symbol, Layout views).
-*   `/EXTRACT_VIEW`: Post-layout extracted netlists ($R, C$ parasitics).
-*   `*.gds`: Streamed-out physical GDSII layout files ready for library cell integration.
-*   `lib.defs` & `hx2mw.tf`: 90nm Technology node design rules and library mapping parameters.
+## Sizing and layout
+
+- A sweep of Wp/Wn from 0.5 to 10 settled on Wp/Wn = 3. This gave a 49.5% duty cycle at the output and kept the cell small.
+- The pMOS transistors are folded into 0.54 µm fingers, and shared diffusion (ordering the transistors along an Euler path) keeps the cell height at 2.5 µm.
+- To see timing failures, I added separate delays to the clock sources in HSPICE and ran the flip-flop at very high frequencies, which shows the effect of clock skew and race conditions.
+
+## Post-layout results
+
+After StarRC extraction:
+
+| Metric | Value |
+|--------|-------|
+| Cell area (bounding box) | 141.955 µm² |
+| Clock-to-Q delay | 161 ps |
+| Setup time | 16 ps |
+| Maximum frequency | 5.65 GHz |
+
+## Files
+
+- `DFF/`, `DLatch/`, `TransmissionGate/`, `NAND2/`, `inv/`: cell libraries with schematic, symbol and layout views
+- `EXTRACT_VIEW/`: post-layout netlists with extracted R and C
+- `*.gds`: GDSII layouts
+- `lib.defs`, `hx2mw.tf`: library definitions and technology file
+- `run_hercules.sh`, `run_starrc.sh`: verification and extraction scripts
+- `doc/`: report and slides (Vietnamese)
+
+The Synopsys 90 nm PDK (`reference90RF`) is licensed and is not included. To open the libraries, point the `reference90RF` entry in `lib.defs` to your own copy.
